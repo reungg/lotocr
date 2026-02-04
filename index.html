@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ឡូតូសាមញ្ញ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: #2c3e50;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            background: #34495e;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #f1c40f;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .header .km-title {
+            color: #ecf0f1;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        /* ប្រាក់នៅសល់ */
+        .money-section {
+            background: #2c3e50;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .balance {
+            font-size: 2.5rem;
+            color: #2ecc71;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        /* បន្ទាត់ភ្នាល់ */
+        .chips {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .chip {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 3px solid white;
+        }
+        
+        .chip:hover {
+            transform: scale(1.1);
+        }
+        
+        .chip.active {
+            transform: scale(1.15);
+            border-color: #f1c40f;
+            box-shadow: 0 0 15px #f1c40f;
+        }
+        
+        .chip-10 { background: #3498db; }
+        .chip-50 { background: #2ecc71; }
+        .chip-100 { background: #e74c3c; }
+        .chip-500 { background: #9b59b6; }
+        
+        /* តារាងលេខ */
+        .roulette-table {
+            background: #27ae60;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .zero-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .zero {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            border-radius: 5px;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+        
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .number {
+            background: #e74c3c;
+            color: white;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid white;
+        }
+        
+        .number.black {
+            background: #2c3e50;
+        }
+        
+        .number:hover {
+            transform: scale(1.05);
+        }
+        
+        .number.selected {
+            border: 3px solid #f1c40f;
+            box-shadow: 0 0 10px #f1c40f;
+        }
+        
+        /* ភ្នាល់ខាងក្រៅ */
+        .outside-bets {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .bet-option {
+            background: #3498db;
+            padding: 15px;
+            text-align: center;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .bet-option:hover {
+            transform: scale(1.05);
+        }
+        
+        .bet-option.selected {
+            border: 2px solid #f1c40f;
+            box-shadow: 0 0 10px #f1c40f;
+        }
+        
+        /* ប៊ូតុង */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-spin {
+            background: #e74c3c;
+            color: white;
+            grid-column: span 2;
+        }
+        
+        .btn-spin:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        .btn-clear {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #2980b9;
+        }
+        
+        .btn-reset {
+            background: #f1c40f;
+            color: black;
+        }
+        
+        .btn-reset:hover {
+            background: #f39c12;
+        }
+        
+        /* លទ្ធផល */
+        .result-section {
+            background: #2c3e50;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .result-number {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #f1c40f;
+            margin: 15px 0;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .result-message {
+            font-size: 1.3rem;
+            color: #ecf0f1;
+            min-height: 40px;
+        }
+        
+        /* ប្រវត្តិ */
+        .history {
+            margin-top: 20px;
+            background: #2c3e50;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .history h3 {
+            color: #f1c40f;
+            margin-bottom: 10px;
+        }
+        
+        .history-numbers {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .history-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .history-number.red {
+            background: #e74c3c;
+        }
+        
+        .history-number.black {
+            background: #2c3e50;
+            border: 1px solid white;
+        }
+        
+        .history-number.green {
+            background: #27ae60;
+        }
+        
+        /* អនីមេសិន */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .spinning {
+            animation: spin 2s linear infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .winning {
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        /* ទំហំទូរសព្ទ */
+        @media (max-width: 768px) {
+            .numbers-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            
+            .outside-bets {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .km-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>ROULETTE</h1>
+            <div class="km-title">ឡូតូមិនដែលឈ្នះ</div>
+        </div>
+        
+        <div class="money-section">
+            <div>ប្រាក់នៅសល់</div>
+            <div class="balance" id="balance">1,000៛</div>
+        </div>
+        
+        <div class="chips">
+            <div class="chip chip-10 active" data-value="10">10៛</div>
+            <div class="chip chip-50" data-value="50">50៛</div>
+            <div class="chip chip-100" data-value="100">100៛</div>
+            <div class="chip chip-500" data-value="500">500៛</div>
+        </div>
+        
+        <div class="roulette-table">
+            <div class="zero-section">
+                <div class="zero" data-number="0">0</div>
+            </div>
+            
+            <div class="numbers-grid" id="numbersGrid">
+                <!-- លេខនឹងបង្កើតដោយ JavaScript -->
+            </div>
+            
+            <div class="outside-bets">
+                <div class="bet-option" data-bet="red">ក្រហម</div>
+                <div class="bet-option" data-bet="black">ខ្មៅ</div>
+                <div class="bet-option" data-bet="even">សេ</div>
+                <div class="bet-option" data-bet="odd">សេស</div>
+                <div class="bet-option" data-bet="low">១-១៨</div>
+                <div class="bet-option" data-bet="high">១៩-៣៦</div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn btn-spin" id="spinBtn">
+                <span>បង្វិល</span>
+            </button>
+            <button class="btn btn-clear" id="clearBtn">
+                <span>សំអាត</span>
+            </button>
+            <button class="btn btn-reset" id="resetBtn">
+                <span>ចាប់ផ្តើមឡើងវិញ</span>
+            </button>
+        </div>
+        
+        <div class="result-section">
+            <div>លេខចេញ</div>
+            <div class="result-number" id="resultNumber">?</div>
+            <div class="result-message" id="resultMessage">ជ្រើសលេខ ហើយចុចបង្វិល</div>
+        </div>
+        
+        <div class="history">
+            <h3>ប្រវត្តិ ៥ លេខចុងក្រោយ</h3>
+            <div class="history-numbers" id="historyNumbers">
+                <!-- ប្រវត្តិនឹងបង្ហាញនៅទីនេះ -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // កំណត់អថេរសម្រាប់ហ្គេម
+        let balance = 1000;
+        let currentChip = 10;
+        let selectedNumbers = [];
+        let selectedBets = [];
+        let spinHistory = [];
+        
+        // លេខក្រហមនៅក្នុងឡូតូ
+        const redNumbers = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+        
+        // យកធាតុពី HTML
+        const balanceEl = document.getElementById('balance');
+        const numbersGrid = document.getElementById('numbersGrid');
+        const resultNumber = document.getElementById('resultNumber');
+        const resultMessage = document.getElementById('resultMessage');
+        const historyNumbers = document.getElementById('historyNumbers');
+        const spinBtn = document.getElementById('spinBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const chips = document.querySelectorAll('.chip');
+        const betOptions = document.querySelectorAll('.bet-option');
+        const zeroBtn = document.querySelector('.zero');
+        
+        // បង្កើតលេខ 1-36
+        function createNumbers() {
+            numbersGrid.innerHTML = '';
+            
+            for (let i = 1; i <= 36; i++) {
+                const numberEl = document.createElement('div');
+                numberEl.className = `number ${redNumbers.includes(i) ? '' : 'black'}`;
+                numberEl.textContent = i;
+                numberEl.dataset.number = i;
+                
+                numberEl.addEventListener('click', () => selectNumber(i, numberEl));
+                numbersGrid.appendChild(numberEl);
+            }
+            
+            // បង្កើតប្រវត្តិដំបូង
+            for (let i = 0; i < 5; i++) {
+                spinHistory.push(generateRandomNumber());
+            }
+            updateHistory();
+        }
+        
+        // ជ្រើសលេខ
+        function selectNumber(number, element) {
+            if (balance < currentChip) {
+                showMessage('ប្រាក់នៅសល់មិនគ្រប់គ្រាន់!', 'error');
+                return;
+            }
+            
+            const index = selectedNumbers.findIndex(n => n.number === number);
+            
+            if (index === -1) {
+                // បន្ថែមលេខថ្មី
+                selectedNumbers.push({
+                    number: number,
+                    element: element,
+                    bet: currentChip
+                });
+                element.classList.add('selected');
+                
+                balance -= currentChip;
+                updateBalance();
+            } else {
+                // ដកលេខចេញ
+                balance += selectedNumbers[index].bet;
+                selectedNumbers[index].element.classList.remove('selected');
+                selectedNumbers.splice(index, 1);
+                updateBalance();
+            }
+            
+            updateMessage();
+        }
+        
+        // ជ្រើសលេខ 0
+        zeroBtn.addEventListener('click', function() {
+            if (balance < currentChip) {
+                showMessage('ប្រាក់នៅសល់មិនគ្រប់គ្រាន់!', 'error');
+                return;
+            }
+            
+            const index = selectedNumbers.findIndex(n => n.number === 0);
+            
+            if (index === -1) {
+                selectedNumbers.push({
+                    number: 0,
+                    element: zeroBtn,
+                    bet: currentChip
+                });
+                zeroBtn.classList.add('selected');
+                balance -= currentChip;
+            } else {
+                balance += selectedNumbers[index].bet;
+                selectedNumbers[index].element.classList.remove('selected');
+                selectedNumbers.splice(index, 1);
+            }
+            
+            updateBalance();
+            updateMessage();
+        });
+        
+        // ភ្នាល់ខាងក្រៅ
+        betOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const betType = this.dataset.bet;
+                
+                if (balance < currentChip) {
+                    showMessage('ប្រាក់នៅសល់មិនគ្រប់គ្រាន់!', 'error');
+                    return;
+                }
+                
+                const index = selectedBets.findIndex(b => b.type === betType);
+                
+                if (index === -1) {
+                    // បន្ថែមការភ្នាល់ថ្មី
+                    selectedBets.push({
+                        type: betType,
+                        element: this,
+                        bet: currentChip
+                    });
+                    this.classList.add('selected');
+                    balance -= currentChip;
+                } else {
+                    // ដកការភ្នាល់ចេញ
+                    balance += selectedBets[index].bet;
+                    selectedBets[index].element.classList.remove('selected');
+                    selectedBets.splice(index, 1);
+                }
+                
+                updateBalance();
+                updateMessage();
+            });
+        });
+        
+        // ជ្រើសបន្ទាត់
+        chips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                chips.forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                currentChip = parseInt(this.dataset.value);
+            });
+        });
+        
+        // បង្វិលឡូតូ
+        spinBtn.addEventListener('click', function() {
+            if (selectedNumbers.length === 0 && selectedBets.length === 0) {
+                showMessage('សូមជ្រើសលេខមុនពេលបង្វិល!', 'error');
+                return;
+            }
+            
+            // បិទប៊ូតុង
+            spinBtn.disabled = true;
+            spinBtn.innerHTML = '<span>កំពុងបង្វិល...</span>';
+            resultNumber.classList.add('spinning');
+            resultNumber.textContent = '?';
+            
+            // បង្វិល 2 វិនាទី
+            setTimeout(() => {
+                const winningNumber = generateRandomNumber();
+                showResult(winningNumber);
+                spinBtn.disabled = false;
+                spinBtn.innerHTML = '<span>បង្វិល</span>';
+                resultNumber.classList.remove('spinning');
+            }, 2000);
+        });
+        
+        // បង្ហាញលទ្ធផល
+        function showResult(winningNumber) {
+            const isRed = redNumbers.includes(winningNumber);
+            const isEven = winningNumber !== 0 && winningNumber % 2 === 0;
+            const isLow = winningNumber >= 1 && winningNumber <= 18;
+            
+            resultNumber.textContent = winningNumber;
+            resultNumber.classList.add('winning');
+            
+            // គណនាប្រាក់ឈ្នះ
+            let totalWin = 0;
+            
+            // ពិនិត្យលេខដែលបានជ្រើស
+            selectedNumbers.forEach(bet => {
+                if (bet.number === winningNumber) {
+                    totalWin += bet.bet * 35; // ឈ្នះ 35 ដង
+                }
+            });
+            
+            // ពិនិត្យការភ្នាល់ខាងក្រៅ
+            selectedBets.forEach(bet => {
+                let isWinner = false;
+                
+                switch(bet.type) {
+                    case 'red':
+                        isWinner = isRed;
+                        break;
+                    case 'black':
+                        isWinner = !isRed && winningNumber !== 0;
+                        break;
+                    case 'even':
+                        isWinner = isEven && winningNumber !== 0;
+                        break;
+                    case 'odd':
+                        isWinner = !isEven && winningNumber !== 0;
+                        break;
+                    case 'low':
+                        isWinner = isLow;
+                        break;
+                    case 'high':
+                        isWinner = !isLow && winningNumber >= 19;
+                        break;
+                }
+                
+                if (isWinner) {
+                    totalWin += bet.bet * 2; // ឈ្នះ 2 ដង
+                }
+            });
+            
+            // បន្ថែមប្រាក់ឈ្នះ
+            if (totalWin > 0) {
+                balance += totalWin;
+                showMessage(`អបអរសាទរ! អ្នកឈ្នះ ${totalWin}៛`, 'win');
+            } else {
+                showMessage('អន់ចិត្ត! អ្នកមិនឈ្នះទេ', 'lose');
+            }
+            
+            // បន្ថែមទៅប្រវត្តិ
+            spinHistory.push(winningNumber);
+            if (spinHistory.length > 5) {
+                spinHistory.shift();
+            }
+            
+            updateBalance();
+            updateHistory();
+            
+            // សំអាតការជ្រើសរើស
+            setTimeout(() => {
+                clearSelections();
+                resultNumber.classList.remove('winning');
+            }, 3000);
+        }
+        
+        // សំអាតការជ្រើសរើស
+        clearBtn.addEventListener('click', clearSelections);
+        
+        function clearSelections() {
+            // ត្រឡប់ប្រាក់
+            selectedNumbers.forEach(bet => {
+                balance += bet.bet;
+                bet.element.classList.remove('selected');
+            });
+            
+            selectedBets.forEach(bet => {
+                balance += bet.bet;
+                bet.element.classList.remove('selected');
+            });
+            
+            selectedNumbers = [];
+            selectedBets = [];
+            
+            updateBalance();
+            updateMessage();
+        }
+        
+        // ចាប់ផ្តើមឡើងវិញ
+        resetBtn.addEventListener('click', function() {
+            balance = 1000;
+            currentChip = 10;
+            selectedNumbers = [];
+            selectedBets = [];
+            spinHistory = [];
+            
+            // បង្កើតប្រវត្តិថ្មី
+            for (let i = 0; i < 5; i++) {
+                spinHistory.push(generateRandomNumber());
+            }
+            
+            // កំណត់បន្ទាត់ដំបូង
+            chips.forEach(c => c.classList.remove('active'));
+            document.querySelector('.chip[data-value="10"]').classList.add('active');
+            
+            // សំអាតការជ្រើសរើស
+            document.querySelectorAll('.selected').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // សំអាតលទ្ធផល
+            resultNumber.textContent = '?';
+            resultNumber.classList.remove('winning');
+            
+            updateBalance();
+            updateHistory();
+            showMessage('ចាប់ផ្តើមឡើងវិញហើយ!', 'info');
+        });
+        
+        // បង្កើតលេខចៃដន្យ
+        function generateRandomNumber() {
+            return Math.floor(Math.random() * 37); // 0-36
+        }
+        
+        // ធ្វើបច្ចុប្បន្នភាពប្រាក់
+        function updateBalance() {
+            balanceEl.textContent = balance.toLocaleString() + '៛';
+            
+            // ផ្លាស់ប្តូរពណ៌បើប្រាក់តិច
+            if (balance < 200) {
+                balanceEl.style.color = '#e74c3c';
+            } else if (balance < 500) {
+                balanceEl.style.color = '#f1c40f';
+            } else {
+                balanceEl.style.color = '#2ecc71';
+            }
+        }
+        
+        // ធ្វើបច្ចុប្បន្នភាពសារ
+        function updateMessage() {
+            const totalBet = selectedNumbers.reduce((sum, bet) => sum + bet.bet, 0) +
+                           selectedBets.reduce((sum, bet) => sum + bet.bet, 0);
+            
+            if (totalBet > 0) {
+                resultMessage.textContent = `កំពុងភ្នាល់ ${totalBet}៛`;
+            } else {
+                resultMessage.textContent = 'ជ្រើសលេខ ហើយចុចបង្វិល';
+            }
+        }
+        
+        // បង្ហាញសារ
+        function showMessage(message, type) {
+            const colors = {
+                win: '#2ecc71',
+                lose: '#e74c3c',
+                error: '#e74c3c',
+                info: '#3498db'
+            };
+            
+            resultMessage.style.color = colors[type] || '#ecf0f1';
+            resultMessage.textContent = message;
+        }
+        
+        // ធ្វើបច្ចុប្បន្នភាពប្រវត្តិ
+        function updateHistory() {
+            historyNumbers.innerHTML = '';
+            
+            spinHistory.forEach(number => {
+                const historyEl = document.createElement('div');
+                historyEl.className = 'history-number';
+                
+                if (number === 0) {
+                    historyEl.classList.add('green');
+                } else if (redNumbers.includes(number)) {
+                    historyEl.classList.add('red');
+                } else {
+                    historyEl.classList.add('black');
+                }
+                
+                historyEl.textContent = number;
+                historyNumbers.appendChild(historyEl);
+            });
+        }
+        
+        // ចាប់ផ្តើមហ្គេម
+        createNumbers();
+        updateBalance();
+        updateMessage();
+    </script>
+</body>
+</html>
